@@ -81,3 +81,20 @@ def test_group_summary(cleaned):
     s = analysis.group_summary(cleaned, "PermitClass", small=3)
     assert s.loc["Single Family/Duplex", "median"] == 100
     assert bool(s.loc["Single Family/Duplex", "small_group"])
+
+
+def test_trend_check_skips_incomplete_years_and_finds_similar_workload():
+    yearly = pd.DataFrame({"applications": [1000, 600, 990, 400],
+                           "median_days": [200.0, 250.0, 320.0, 150.0],
+                           "pct_issued": [95.0, 92.0, 90.0, 60.0]}, index=[2015, 2016, 2018, 2024])
+    t = analysis.trend_check(yearly)
+    assert (t["ylow"], t["yhigh"], t["rose"]) == (2015, 2018, True)   # 2024 is ignored: under 80% issued
+    assert t["recent"] == [2024]
+    assert t["pair"] == (2015, 2018) and t["pair_diff"] == 120          # similar applications, 120 days apart
+
+
+def test_trend_check_when_no_year_is_complete():
+    yearly = pd.DataFrame({"applications": [500, 400], "median_days": [200.0, 250.0],
+                           "pct_issued": [50.0, 40.0]}, index=[2024, 2025])
+    t = analysis.trend_check(yearly)
+    assert t["all_years"] and (t["ylow"], t["yhigh"]) == (2024, 2025)

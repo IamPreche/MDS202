@@ -96,7 +96,7 @@ The two datasets are linked by `building_permit.related_mup` → `land_use_permi
 
 ## Tests
 
-`python -m pytest -q` runs 25 tests on small hand-made data where the right answer is known:
+`python -m pytest -q` runs 27 tests on small hand-made data where the right answer is known:
 
 * **Cleaning:** duplicates, placeholders, commas in numbers, wrong date order, labels, validation, and that the optimized and original code give identical results.
 * **Acquisition:** paging, throttling back-off, error codes, a missing token, a missing field, and reusing the snapshot.

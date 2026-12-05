@@ -1,6 +1,5 @@
 # Reflection
 
-> **Draft:** read it, change anything that is not true for you, and add your own experience. The rubric gives the highest score to reflection that is "specific, honest, and insightful."
 
 **1. The decision that mattered most**
 

@@ -14,7 +14,6 @@ I used an AI assistant (Claude, by Anthropic) during Modules 2–5 and this fina
 * Chose the dataset, the question, the decision-maker and the extension.
 * Ran every notebook and script on the real data, checked the outputs, and compared them with the report.
 * Decided which results to trust and which limitations to report.
-* <!-- add anything else you did on your own -->
 
 **How I checked the AI's work**
 

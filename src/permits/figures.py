@@ -76,19 +76,36 @@ def fig_survival(curves, table, overall_km, overall_naive, path, source):
     return title, overall_km_median
 
 
-def fig_applications(yearly, path, source, last_full):
+def fig_applications(yearly, trend, path, source, last_full):
+    from matplotlib.ticker import MaxNLocator
     f = yearly["applications"]
     peak = int(f.idxmax())
     change = (f.loc[last_full] / f.loc[peak] - 1) * 100
-    title = (f"Applications peaked in {peak} and were {abs(change):.0f}% "
-             f"{'lower' if change < 0 else 'higher'} by {last_full}")
-    fig, ax = plt.subplots(figsize=(9, 4.5))
-    ax.plot(f.index, f.values, marker="o", color=DARK)
-    ax.annotate(f"Peak: {f.max():,.0f}", (peak, f.max()), textcoords="offset points", xytext=(0, 8),
-                ha="center", fontsize=8)
-    ax.set_ylim(0, f.max() * 1.15)
-    ax.set_xlabel("Year applied"); ax.set_ylabel("Applications")
-    ax.set_title(title, fontsize=11, loc="left")
+    if trend["rose"]:
+        title = (f"The median wait rose from {trend['low']:.0f} days ({trend['ylow']}) to "
+                 f"{trend['high']:.0f} days ({trend['yhigh']}), while applications went up and down")
+    else:
+        title = (f"The median wait fell from {trend['high']:.0f} days ({trend['yhigh']}) to "
+                 f"{trend['low']:.0f} days ({trend['ylow']}), while applications went up and down")
+    fig, axes = plt.subplots(2, 1, figsize=(9, 7), sharex=True)
+    axes[0].plot(f.index, f.values, marker="o", color=DARK)
+    axes[0].annotate(f"Peak: {f.max():,.0f}", (peak, f.max()), textcoords="offset points", xytext=(0, 8),
+                     ha="center", fontsize=8)
+    axes[0].set_ylim(0, f.max() * 1.2); axes[0].set_ylabel("Applications")
+    axes[0].set_title("Applications per year", fontsize=10, loc="left")
+
+    done = yearly["pct_issued"] >= trend["min_issued"]
+    axes[1].plot(yearly.index, yearly["median_days"], color=DARK, linewidth=1)
+    axes[1].plot(yearly.index[done], yearly["median_days"][done], "o", color=DARK,
+                 label="Most permits already issued")
+    axes[1].plot(yearly.index[~done], yearly["median_days"][~done], "o", markerfacecolor="white", color=DARK,
+                 label=f"Under {trend['min_issued']}% issued yet (median may still rise)")
+    axes[1].set_ylim(0, yearly["median_days"].max() * 1.2); axes[1].set_ylabel("Median days to issue")
+    axes[1].set_title("Median processing days, by year applied", fontsize=10, loc="left")
+    axes[1].set_xlabel("Year applied"); axes[1].legend(fontsize=8, loc="lower left")
+    axes[1].xaxis.set_major_locator(MaxNLocator(integer=True))
+    fig.suptitle(title, fontsize=11, x=0.01, ha="left")
+    fig.tight_layout()
     _save(fig, path, f"{source} Full years {f.index.min()}–{last_full} only (the current year is incomplete). "
                      "Permits without an applied date are not counted.")
     return title, peak, change

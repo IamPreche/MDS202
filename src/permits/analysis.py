@@ -50,6 +50,31 @@ def yearly(df, access_date):
     return y
 
 
+def trend_check(yearly, min_issued=80, similar=0.05):
+    """How the median wait changed over the years, using only years where at least `min_issued`% of
+    permits already have an issued date (recent years are still missing their slow permits).
+    Also finds two such years with about the same number of applications but the biggest
+    difference in median days, to check whether workload alone explains the change."""
+    done = yearly[yearly["pct_issued"] >= min_issued]
+    all_years = done.empty                      # no year is complete enough: use every year, and say so
+    if all_years:
+        done, min_issued = yearly, 0
+    recent = [int(y) for y in yearly.index if yearly.loc[y, "pct_issued"] < min_issued]
+    ylow, yhigh = int(done["median_days"].idxmin()), int(done["median_days"].idxmax())
+    pair, best = None, 0
+    years = list(done.index)
+    for i, y1 in enumerate(years):
+        for y2 in years[i + 1:]:
+            a1, a2 = done.loc[y1, "applications"], done.loc[y2, "applications"]
+            if abs(a1 - a2) / max(a1, a2) <= similar:
+                diff = abs(done.loc[y1, "median_days"] - done.loc[y2, "median_days"])
+                if diff > best:
+                    best, pair = diff, (int(y1), int(y2))
+    return {"ylow": ylow, "low": done.loc[ylow, "median_days"], "yhigh": yhigh,
+            "high": done.loc[yhigh, "median_days"], "rose": ylow < yhigh, "recent": recent,
+            "pair": pair, "pair_diff": best, "min_issued": min_issued, "all_years": all_years}
+
+
 def period_drilldown(df, a="Multifamily", b="Single Family/Duplex"):
     """Is the gap between two project types there in every period? (Simpson's paradox check)"""
     two = df[df["PermitClass"].isin([a, b]) & df["ProcessingDays"].notna()].copy()

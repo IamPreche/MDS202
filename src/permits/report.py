@@ -22,6 +22,25 @@ def build_report(R):
     else:
         cost_text = (f"Project cost is {_strength(r)}ly related to processing time (r = {r:.2f} with log cost): "
                      "more expensive projects tend to take longer, but this does not mean cost causes the delay.")
+    t = R["trend"]
+    if t["rose"]:
+        trend_text = f"rose from {t['low']:.0f} days ({t['ylow']}) to {t['high']:.0f} days ({t['yhigh']})"
+    else:
+        trend_text = f"fell from {t['high']:.0f} days ({t['yhigh']}) to {t['low']:.0f} days ({t['ylow']})"
+    scope_text = ("Looking at all years (in every year many permits are still waiting, so these medians may change)"
+                  if t["all_years"] else
+                  f"Looking only at years where at least {t['min_issued']}% of permits are already issued")
+    yr = R["yearly"]
+    if t["pair"] and t["pair_diff"] >= 30:
+        y1, y2 = t["pair"]
+        pair_text = (f"For example, {y1} and {y2} had about the same number of applications "
+                     f"({yr.loc[y1, 'applications']:,.0f} and {yr.loc[y2, 'applications']:,.0f}), but the median was "
+                     f"{yr.loc[y1, 'median_days']:.0f} vs {yr.loc[y2, 'median_days']:.0f} days, so the number of "
+                     "applications alone does not explain the change. ")
+    else:
+        pair_text = ""
+    recent_text = (f"Recent years ({', '.join(map(str, t['recent']))}) still have many permits waiting, so their "
+                   "medians may still rise." if t["recent"] else "")
     if cov["pct"] < 30:
         review_text = (f"the design review column (PermitTypeDesc) is filled for only {cov['pct']:.1f}% of the measurable "
                        f"permits ({cov['with_review_type']:,} of {cov['measurable']:,}), so I could not test whether "
@@ -42,7 +61,7 @@ Before a big building project can start in Seattle, it needs a land use permit f
 ## Question
 **How long does it take for a Seattle land use permit to get issued, and does it differ by project type?**
 
-Sub-questions: (1) Which project types take the longest? (2) What happens to the answer when I also count the permits that are still waiting? (3) Has the number of applications changed over the years?
+Sub-questions: (1) Which project types take the longest? (2) What happens to the answer when I also count the permits that are still waiting? (3) How have the number of applications and the waiting time changed over the years?
 
 ## Data and method
 * **Data:** Land Use Permits from the City of Seattle Open Data portal (SDCI), {R['raw_rows']:,} records, accessed {R['access_date']} through the API and saved as a dated snapshot. Building Permits were linked through the RelatedMup column.
@@ -72,8 +91,8 @@ Overall, {dd['a']} takes {dd['gap_overall']:.0f} days longer (median). By the pe
 
 ![Figure 4](figures/fig4_drilldown.png)
 
-**5. The workload changes with the building cycle.**
-Applications peaked in {R['peak_year']} and were {abs(R['change']):.0f}% {'lower' if R['change'] < 0 else 'higher'} by {R['last_full']}. {cost_text}
+**5. The waiting time changed over the years{', and the workload alone does not explain it' if pair_text else ''}.**
+{" ".join(x for x in [f"Applications peaked in {R['peak_year']} and were {abs(R['change']):.0f}% {'lower' if R['change'] < 0 else 'higher'} by {R['last_full']}.", f"{scope_text}, the median wait {trend_text}.", pair_text.strip(), recent_text, cost_text] if x)}
 
 ![Figure 5](figures/fig5_applications.png)
 

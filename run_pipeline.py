@@ -62,6 +62,7 @@ def main(refresh=False):
     days = lu["ProcessingDays"].dropna()
     by_class = analysis.group_summary(lu, "PermitClass")
     yearly = analysis.yearly(lu, access_date)
+    trend = analysis.trend_check(yearly)
     dd = analysis.period_drilldown(lu)
     coverage = analysis.review_type_coverage(lu)
     sdata = analysis.survival_data(lu, access_date)
@@ -95,8 +96,8 @@ def main(refresh=False):
     log_rows.append(["Fig 3", t3, "Kaplan–Meier survival curves", "2. Counting permits still waiting (extension)"])
     t4 = figures.fig_drilldown(dd, F / "fig4_drilldown.png", source)
     log_rows.append(["Fig 4", t4, "Grouped bar chart by period", "1. Is the project type gap real?"])
-    t5, peak, change = figures.fig_applications(yearly, F / "fig5_applications.png", source, last_full)
-    log_rows.append(["Fig 5", t5, "Line graph", "3. Has the number of applications changed?"])
+    t5, peak, change = figures.fig_applications(yearly, trend, F / "fig5_applications.png", source, last_full)
+    log_rows.append(["Fig 5", t5, "Two line graphs (applications, median days)", "3. How have the workload and the wait changed?"])
     pd.DataFrame(log_rows, columns=["Figure", "Finding (title)", "Chart type", "Question"]).to_csv(
         config.REPORTS / "figure_log.csv", index=False)
 
@@ -109,7 +110,7 @@ def main(refresh=False):
          "slow": big.index[-1], "fast": big.index[0], "med_slow": big["median"].iloc[-1],
          "med_fast": big["median"].iloc[0], "km_median": km_med, "survival_table": surv_table,
          "drilldown": dd, "coverage": coverage, "peak_year": peak, "change": change,
-         "last_full": last_full, "r_cost": r_cost, "pct_valid": len(days) / len(lu) * 100}
+         "last_full": last_full, "trend": trend, "yearly": yearly, "r_cost": r_cost, "pct_valid": len(days) / len(lu) * 100}
     md = report.build_report(R)
     (config.REPORTS / "final_report.md").write_text(md, encoding="utf-8")
     html = report.to_html(md, config.REPORTS)

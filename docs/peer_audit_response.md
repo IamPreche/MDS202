@@ -8,4 +8,4 @@ Fill this in after the peer audit. Every failed check needs a fix or a justified
 | 2 |  |  |  |  |
 | 3 |  |  |  |  |
 
-**Fresh-run test after the fixes:** date: ____ · ran from README alone: yes / no · tests passed: __ / 25 · results matched the report: yes / no
+**Fresh-run test after the fixes:** date: ____ · ran from README alone: yes / no · tests passed: __ / 27 · results matched the report: yes / no
