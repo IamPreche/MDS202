@@ -1,0 +1,10 @@
+Step,Rows
+Raw rows,24692
+Duplicate PermitNum removed,1
+PermitClass 'N/A' -> 'Unknown',1534
+Cost 0 or 1 -> missing,3739
+"Cost above 5,000,000,000 -> missing",3
+Dates 1900-01-01 -> missing,31
+Issued before applied -> ProcessingDays missing,0
+Clean rows,24691
+Permits with a valid ProcessingDays,12552

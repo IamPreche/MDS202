@@ -1,0 +1,6 @@
+Figure,Finding (title),Chart type,Question
+Fig 1,"Half of permits are issued within 243 days, but 1 in 10 takes more than 641 days",Histogram with median and 90th percentile,Main question
+Fig 2,Multifamily permits take 48 days longer than Single Family/Duplex (median),Sorted bar chart of medians with IQR,1. Which project types take longest?
+Fig 3,"Counting permits still in review, the typical wait is 252 days, not 243",Kaplan–Meier survival curves,2. Counting permits still waiting (extension)
+Fig 4,Multifamily is slower than Single Family/Duplex in every period,Grouped bar chart by period,1. Is the project type gap real?
+Fig 5,Applications peaked in 2007 and were 70% lower by 2025,Line graph,3. Has the number of applications changed?

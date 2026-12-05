@@ -1,0 +1,4 @@
+Table,Source rows,Loaded rows,Note
+permit_class,7,7,One row per project type
+land_use_permit,24691,24691,Should equal source rows
+building_permit,14526,14525,1 building permits had no matching land use permit and were not loaded
